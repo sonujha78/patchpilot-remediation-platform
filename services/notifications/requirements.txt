@@ -1,3 +1,4 @@
-fastapi==0.115.0
+fastapi==0.170.9
+starlette==1.11.2
 uvicorn==0.30.6
 jinja2==3.1.2
