@@ -1,0 +1,25 @@
+- hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    cosign_url: https://github.com/sigstore/cosign/releases/download/v3.1.6
+  tasks:
+    - name: Local bin directory exists
+      ansible.builtin.file:
+        path: "{{ ansible_env.HOME }}/.local/bin"
+        state: directory
+        mode: "0755"
+
+    - name: Cosign is installed and checksum verified
+      ansible.builtin.get_url:
+        url: "{{ cosign_url }}/cosign-linux-amd64"
+        dest: "{{ ansible_env.HOME }}/.local/bin/cosign"
+        checksum: "sha256:{{ cosign_url }}/cosign_checksums.txt"
+        mode: "0755"
+
+    - name: Database password file exists
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/../../deploy/.env"
+        content: "POSTGRES_PASSWORD={{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}\n"
+        mode: "0600"
+        force: false
