@@ -12,6 +12,8 @@ def health():
 @app.post("/orders", status_code=201)
 def create_order(product_id: int, qty: int = Query(gt=0)):
     try:
+        # False positive: host comes from config, product_id is validated as int
+        # nosemgrep
         r = requests.get(f"{CATALOG_URL}/products/{product_id}", timeout=3)
         if r.status_code == 404:
             raise HTTPException(404, "product not found")
