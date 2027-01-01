@@ -70,3 +70,11 @@ jobs:
           curl -sSfLo cosign https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64
           chmod +x cosign
           ./cosign sign --yes "$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")"
+
+  test-platform:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+        working-directory: platform
