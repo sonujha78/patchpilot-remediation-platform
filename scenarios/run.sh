@@ -12,7 +12,7 @@ case "${1:-}" in
 2) cp services/catalog/{app.py,test_app.py,requirements.txt} requirements-dev.txt "$tmp/"
    sed -i '/python-multipart/d' "$tmp/requirements.txt"
    expect_fail docker run --rm -v "$tmp:/w" -w /w python:3.12-slim-bookworm sh -c \
-     "pip install -q -r requirements.txt -r requirements-dev.txt && python -m pytest -q" ;;
+     "pip install -q -r requirements.txt -r requirements-dev.txt && PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider" ;;
 3) BROKEN_CATALOG_URL=http://nowhere:8000 bash deploy/release.sh ;;
 4) for img in python:3.12.4-slim-bookworm python:3.12-slim-bookworm; do
      docker pull -q $img >/dev/null
