@@ -1,0 +1,28 @@
+x-service: &service
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+    interval: 5s
+    timeout: 3s
+    retries: 5
+
+services:
+  catalog:
+    <<: *service
+    image: ${CATALOG_IMAGE:?}
+    networks: { edge: { aliases: ["catalog-${COLOR:?}"] } }
+
+  orders:
+    <<: *service
+    image: ${ORDERS_IMAGE:?}
+    environment:
+      CATALOG_URL: ${BROKEN_CATALOG_URL:-http://catalog-${COLOR}:8000}
+    networks: { edge: { aliases: ["orders-${COLOR}"] } }
+
+  notifications:
+    <<: *service
+    image: ${NOTIFICATIONS_IMAGE:?}
+    networks: { edge: { aliases: ["notifications-${COLOR}"] } }
+
+networks:
+  edge: { name: patchpilot_edge, external: true }

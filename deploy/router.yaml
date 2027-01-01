@@ -1,0 +1,12 @@
+name: pp-router
+
+services:
+  router:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:18090:80"]
+    volumes: ["./router:/etc/nginx/conf.d:ro"]
+    networks: [edge]
+
+networks:
+  edge: { name: patchpilot_edge, external: true }
