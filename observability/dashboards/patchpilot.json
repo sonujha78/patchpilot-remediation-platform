@@ -1,0 +1,93 @@
+{
+ "title": "PatchPilot",
+ "uid": "patchpilot",
+ "refresh": "30s",
+ "time": {
+  "from": "now-3h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Open P1 findings",
+   "type": "stat",
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 0
+   },
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(patchpilot_findings{priority=\"P1\"})"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Findings by priority",
+   "type": "timeseries",
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 0
+   },
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (priority) (patchpilot_findings)",
+     "legendFormat": "{{priority}}"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Service health (1 = up)",
+   "type": "timeseries",
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 8
+   },
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "probe_success",
+     "legendFormat": "{{instance}}"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Application logs",
+   "type": "logs",
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 8
+   },
+   "datasource": {
+    "uid": "loki"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{container=~\"pp-(blue|green)-.*\"}"
+    }
+   ]
+  }
+ ]
+}

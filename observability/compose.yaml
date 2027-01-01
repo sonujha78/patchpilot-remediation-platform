@@ -1,0 +1,64 @@
+name: pp-observability
+
+services:
+  exporter:
+    build: ./exporter
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@db:5432/patchpilot
+    volumes: ["../reports:/reports:ro"]
+    networks: [default, app]
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.29.1
+    restart: unless-stopped
+    networks: [default, edge]
+
+  node:
+    image: prom/node-exporter:v1.12.1
+    restart: unless-stopped
+    pid: host
+    command: ["--path.rootfs=/host"]
+    volumes: ["/:/host:ro,rslave"]
+
+  prometheus:
+    image: prom/prometheus:v3.15.1
+    restart: unless-stopped
+    ports: ["127.0.0.1:19090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - promdata:/prometheus
+
+  alertmanager:
+    image: prom/alertmanager:v0.34.2
+    restart: unless-stopped
+    ports: ["127.0.0.1:19093:9093"]
+
+  loki:
+    image: grafana/loki:3.7.9
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.22.1
+    restart: unless-stopped
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  grafana:
+    image: grafana/grafana:13.3.4
+    restart: unless-stopped
+    ports: ["127.0.0.1:13000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+
+networks:
+  app: { name: patchpilot_default, external: true }
+  edge: { name: patchpilot_edge, external: true }
+
+volumes:
+  promdata:
